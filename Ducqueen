@@ -1,0 +1,390 @@
+
+-- DUCQUEEN PERFORMANCE HUB
+-- Roblox Studio - LocalScript
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
+
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+local old = PlayerGui:FindFirstChild("DUCQUEEN")
+if old then old:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "DUCQUEEN"
+gui.ResetOnSpawn = false
+gui.Parent = PlayerGui
+
+local BLUE = Color3.fromRGB(45, 155, 255)
+local DARK = Color3.fromRGB(13, 17, 29)
+local PANEL = Color3.fromRGB(22, 29, 45)
+local WHITE = Color3.fromRGB(235, 242, 255)
+
+local function create(class, props, parent)
+    local obj = Instance.new(class)
+    for k,v in pairs(props) do
+        obj[k] = v
+    end
+    obj.Parent = parent
+    return obj
+end
+
+local main = create("Frame", {
+    Size = UDim2.fromOffset(620, 390),
+    Position = UDim2.new(0.5,-310,0.5,-195),
+    BackgroundColor3 = DARK,
+    BorderSizePixel = 0
+}, gui)
+
+create("UICorner", {CornerRadius=UDim.new(0,15)}, main)
+create("UIStroke", {
+    Color=BLUE,
+    Thickness=1.5,
+    Transparency=0.25
+}, main)
+
+-- Header
+local header = create("Frame", {
+    Size=UDim2.new(1,0,0,65),
+    BackgroundColor3=PANEL,
+    BorderSizePixel=0
+}, main)
+
+create("UICorner", {CornerRadius=UDim.new(0,15)}, header)
+
+create("TextLabel", {
+    Size=UDim2.fromOffset(300,35),
+    Position=UDim2.fromOffset(20,8),
+    BackgroundTransparency=1,
+    Text="DUCQUEEN",
+    TextColor3=BLUE,
+    TextSize=26,
+    Font=Enum.Font.GothamBold,
+    TextXAlignment=Enum.TextXAlignment.Left
+},header)
+
+create("TextLabel", {
+    Size=UDim2.fromOffset(300,18),
+    Position=UDim2.fromOffset(21,39),
+    BackgroundTransparency=1,
+    Text="ULTIMATE PERFORMANCE HUB",
+    TextColor3=Color3.fromRGB(140,155,180),
+    TextSize=10,
+    Font=Enum.Font.GothamMedium,
+    TextXAlignment=Enum.TextXAlignment.Left
+},header)
+
+local close = create("TextButton", {
+    Size=UDim2.fromOffset(35,35),
+    Position=UDim2.new(1,-48,0,15),
+    BackgroundColor3=Color3.fromRGB(50,58,75),
+    Text="×",
+    TextColor3=WHITE,
+    TextSize=24,
+    Font=Enum.Font.GothamBold
+},header)
+
+create("UICorner", {CornerRadius=UDim.new(0,9)},close)
+
+-- Sidebar
+local sidebar = create("Frame", {
+    Size=UDim2.new(0,155,1,-80),
+    Position=UDim2.fromOffset(12,72),
+    BackgroundColor3=PANEL,
+    BorderSizePixel=0
+},main)
+
+create("UICorner", {CornerRadius=UDim.new(0,10)},sidebar)
+
+local content = create("Frame", {
+    Size=UDim2.new(1,-185,1,-85),
+    Position=UDim2.fromOffset(175,75),
+    BackgroundTransparency=1
+},main)
+
+local pages = {}
+local activePage
+
+local function createPage(name)
+    local page = create("ScrollingFrame", {
+        Size=UDim2.fromScale(1,1),
+        BackgroundTransparency=1,
+        BorderSizePixel=0,
+        ScrollBarThickness=3,
+        ScrollBarImageColor3=BLUE,
+        Visible=false,
+        CanvasSize=UDim2.new(0,0,0,0),
+        AutomaticCanvasSize=Enum.AutomaticSize.Y
+    },content)
+
+    local layout = create("UIListLayout", {
+        Padding=UDim.new(0,10),
+        SortOrder=Enum.SortOrder.LayoutOrder
+    },page)
+
+    pages[name]=page
+    return page
+end
+
+local function switchPage(name)
+    for n,p in pairs(pages) do
+        p.Visible = n==name
+    end
+    activePage=name
+end
+
+local function addButton(page,text,callback)
+    local button = create("TextButton", {
+        Size=UDim2.new(1,-10,0,43),
+        BackgroundColor3=PANEL,
+        Text=text,
+        TextColor3=WHITE,
+        TextSize=13,
+        Font=Enum.Font.GothamMedium,
+        BorderSizePixel=0
+    },page)
+
+    create("UICorner",{CornerRadius=UDim.new(0,8)},button)
+
+    button.MouseButton1Click:Connect(callback)
+
+    button.MouseEnter:Connect(function()
+        TweenService:Create(button,TweenInfo.new(0.15),{
+            BackgroundColor3=Color3.fromRGB(35,55,85)
+        }):Play()
+    end)
+
+    button.MouseLeave:Connect(function()
+        TweenService:Create(button,TweenInfo.new(0.15),{
+            BackgroundColor3=PANEL
+        }):Play()
+    end)
+
+    return button
+end
+
+local function addToggle(page,text,callback)
+    local enabled=false
+
+    local button=addButton(page,text.."  [OFF]",function()
+        enabled=not enabled
+        button.Text=text..(enabled and "  [ON]" or "  [OFF]")
+        callback(enabled)
+    end)
+
+    return button
+end
+
+local function addLabel(page,text)
+    return create("TextLabel",{
+        Size=UDim2.new(1,-10,0,35),
+        BackgroundTransparency=1,
+        Text=text,
+        TextColor3=BLUE,
+        TextSize=15,
+        Font=Enum.Font.GothamBold,
+        TextXAlignment=Enum.TextXAlignment.Left
+    },page)
+end
+
+-- Pages
+local performance=createPage("Performance")
+local graphics=createPage("Graphics")
+local monitor=createPage("Monitor")
+local settings=createPage("Settings")
+
+-- PERFORMANCE
+addLabel(performance,"PERFORMANCE OPTIMIZATION")
+
+local lowEffects=false
+addToggle(performance,"Reduce Visual Effects",function(state)
+    lowEffects=state
+
+    -- Chỉ điều chỉnh hiệu ứng hậu kỳ của client.
+    for _,obj in ipairs(Lighting:GetChildren()) do
+        if obj:IsA("BlurEffect")
+        or obj:IsA("SunRaysEffect")
+        or obj:IsA("BloomEffect")
+        or obj:IsA("DepthOfFieldEffect") then
+            obj.Enabled=not state
+        end
+    end
+end)
+
+addToggle(performance,"Disable Local Camera Shake",function(state)
+    -- Cài đặt minh họa.
+    -- Camera shake do game tự lập trình cần xử lý riêng.
+end)
+
+addButton(performance,"RESTORE VISUAL EFFECTS",function()
+    lowEffects=false
+    for _,obj in ipairs(Lighting:GetChildren()) do
+        if obj:IsA("PostEffect") then
+            obj.Enabled=true
+        end
+    end
+end)
+
+addLabel(performance,"CLIENT STATUS")
+
+local status = create("TextLabel",{
+    Size=UDim2.new(1,-10,0,40),
+    BackgroundColor3=PANEL,
+    Text="Optimization ready",
+    TextColor3=WHITE,
+    TextSize=13,
+    Font=Enum.Font.Gotham,
+    BorderSizePixel=0
+},performance)
+
+create("UICorner",{CornerRadius=UDim.new(0,8)},status)
+
+-- GRAPHICS
+addLabel(graphics,"GRAPHICS SETTINGS")
+
+addButton(graphics,"LOW GRAPHICS",function()
+    settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+end)
+
+addButton(graphics,"MEDIUM GRAPHICS",function()
+    settings().Rendering.QualityLevel = Enum.QualityLevel.Level05
+end)
+
+addButton(graphics,"HIGH GRAPHICS",function()
+    settings().Rendering.QualityLevel = Enum.QualityLevel.Automatic
+end)
+
+addLabel(graphics,"Lưu ý: Chất lượng đồ họa còn phụ thuộc vào cài đặt của Roblox.")
+
+-- MONITOR
+addLabel(monitor,"REALTIME MONITOR")
+
+local fpsLabel=create("TextLabel",{
+    Size=UDim2.new(1,-10,0,45),
+    BackgroundColor3=PANEL,
+    Text="FPS: Calculating...",
+    TextColor3=WHITE,
+    TextSize=16,
+    Font=Enum.Font.GothamBold
+},monitor)
+
+create("UICorner",{CornerRadius=UDim.new(0,8)},fpsLabel)
+
+local pingLabel=create("TextLabel",{
+    Size=UDim2.new(1,-10,0,45),
+    BackgroundColor3=PANEL,
+    Text="PING: Calculating...",
+    TextColor3=WHITE,
+    TextSize=16,
+    Font=Enum.Font.GothamBold
+},monitor)
+
+create("UICorner",{CornerRadius=UDim.new(0,8)},pingLabel)
+
+local frames=0
+local elapsed=0
+local fps=0
+
+RunService.RenderStepped:Connect(function(dt)
+    frames+=1
+    elapsed+=dt
+
+    if elapsed>=1 then
+        fps=math.round(frames/elapsed)
+        frames=0
+        elapsed=0
+
+        fpsLabel.Text="FPS: "..fps
+        local success,ping=pcall(function()
+            return Stats.Network.ServerStatsItem["Data Ping"]:GetValue()
+        end)
+
+        pingLabel.Text=success and
+            ("PING: "..math.round(ping).." ms") or
+            "PING: N/A"
+    end
+end)
+
+-- SETTINGS
+addLabel(settings,"HUB SETTINGS")
+
+addToggle(settings,"Blue Accent Theme",function(state)
+    local color=state and BLUE or Color3.fromRGB(170,120,255)
+    main.UIStroke.Color=color
+end)
+
+addButton(settings,"RESET HUB",function()
+    switchPage("Performance")
+end)
+
+addButton(settings,"CLOSE HUB",function()
+    gui:Destroy()
+end)
+
+-- Sidebar navigation
+local tabs={
+    {"⚡ PERFORMANCE","Performance"},
+    {"▣ GRAPHICS","Graphics"},
+    {"◉ MONITOR","Monitor"},
+    {"⚙ SETTINGS","Settings"}
+}
+
+for i,tab in ipairs(tabs) do
+    local btn=create("TextButton",{
+        Size=UDim2.new(1,-14,0,42),
+        Position=UDim2.fromOffset(7,8+(i-1)*49),
+        BackgroundColor3=DARK,
+        Text=tab[1],
+        TextColor3=WHITE,
+        TextSize=11,
+        Font=Enum.Font.GothamBold,
+        BorderSizePixel=0
+    },sidebar)
+
+    create("UICorner",{CornerRadius=UDim.new(0,8)},btn)
+
+    btn.MouseButton1Click:Connect(function()
+        switchPage(tab[2])
+    end)
+end
+
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+-- Draggable window
+local dragging=false
+local dragStart
+local startPos
+
+header.InputBegan:Connect(function(input)
+    if input.UserInputType==Enum.UserInputType.MouseButton1 then
+        dragging=true
+        dragStart=input.Position
+        startPos=main.Position
+    end
+end)
+
+header.InputEnded:Connect(function(input)
+    if input.UserInputType==Enum.UserInputType.MouseButton1 then
+        dragging=false
+    end
+end)
+
+RunService.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType==Enum.UserInputType.MouseMovement then
+        local delta=input.Position-dragStart
+        main.Position=UDim2.new(
+            startPos.X.Scale,startPos.X.Offset+delta.X,
+            startPos.Y.Scale,startPos.Y.Offset+delta.Y
+        )
+    end
+end)
+
+switchPage("Performance")
+
+print("DUCQUEEN PERFORMANCE HUB LOADED")
